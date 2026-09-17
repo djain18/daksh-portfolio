@@ -65,15 +65,6 @@ const ROLES: Role[] = [
       'Kept the pipeline full with automated lead gen and personalized outreach that lifted responses by 35%.',
   },
   {
-    stat: '5+',
-    statLabel: 'systems shipped',
-    company: 'Freelance',
-    role: 'AI Automation Specialist',
-    dates: 'Nov 2025 - Present',
-    outcome:
-      'Worked with clients to find their biggest operational bottlenecks and solved them with practical AI automations.',
-  },
-  {
     stat: '50+',
     statLabel: 'influencers onboarded',
     company: 'ClapNow',
