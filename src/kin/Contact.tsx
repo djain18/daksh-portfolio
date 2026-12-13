@@ -30,7 +30,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-6 pt-[46vh] sm:px-8">
+    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-10 pt-[46vh] sm:px-8 sm:pb-14">
       {/* bookend to the hero line, drawn under the bust */}
       <div
         aria-hidden="true"
@@ -105,13 +105,6 @@ export default function Contact() {
           </div>
         </Reveal>
       </div>
-
-      <p className="relative z-[2] mt-10 text-[10.5px] text-[#5c5c62]">
-        3D head scan by Lee Perry-Smith,{' '}
-        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" className="hover:text-[#8e8e94]">
-          CC BY 3.0
-        </a>
-      </p>
     </section>
   );
 }
