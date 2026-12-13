@@ -9,8 +9,11 @@ const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour:
 
 export default function Contact() {
   const ref = useRef<HTMLElement>(null);
-  // settle back to a calm bust, as in the hero
-  useBustPose('contact', ref, 0.35, { x: 0, y: -0.02, z: 0.75, turn: 0 });
+  // settle back to a calm bust, as in the hero. On phones the section is one screen tall,
+  // so the pose sits at its top (reached at the end of the page) and frames the head
+  // between the two-line title and the panel.
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+  useBustPose('contact', ref, phone ? 0 : 0.35, phone ? { x: 0, y: 0, z: 2.15, turn: 0 } : { x: 0, y: -0.02, z: 0.75, turn: 0 });
 
   const [time, setTime] = useState(() => clock.format(new Date()));
   useEffect(() => {
@@ -30,25 +33,74 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-10 pt-[46vh] sm:px-8 sm:pb-14">
-      {/* bookend to the hero line, drawn under the bust */}
+    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-5 pt-[46svh] sm:px-8 md:pb-14 md:pt-[46vh]">
+      {/* phone: the bookend in two lines at the top, as the hero opens, above the head */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[11svh] z-0 text-center md:hidden">
+        <motion.p
+          initial={{ opacity: 0, letterSpacing: '0.3em' }}
+          whileInView={{ opacity: 1, letterSpacing: '0.04em' }}
+          viewport={{ once: false, amount: 0.6 }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          className="font-pixel text-[23vw] leading-[0.9] text-[#b6b6bb]"
+        >
+          LET&apos;S
+          <br />
+          TALK
+        </motion.p>
+      </div>
+      {/* desktop: bookend to the hero line, drawn under the bust */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[60vh] z-0 flex justify-center overflow-hidden sm:bottom-[58vh]"
+        className="pointer-events-none absolute inset-x-0 bottom-[58vh] z-0 hidden justify-center overflow-hidden md:flex"
       >
         <motion.p
           initial={{ opacity: 0, letterSpacing: '0.3em' }}
           whileInView={{ opacity: 1, letterSpacing: '0.02em' }}
           viewport={{ once: false, amount: 0.6 }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          className="whitespace-nowrap font-pixel text-[21vw] leading-none text-[#b6b6bb] sm:origin-center sm:scale-x-[1.16] sm:text-[14vw]"
+          className="origin-center scale-x-[1.16] whitespace-nowrap font-pixel text-[14vw] leading-none text-[#b6b6bb]"
         >
           LET&apos;S TALK
         </motion.p>
       </div>
 
-      <div className="relative z-[2] grid items-end gap-4 md:grid-cols-[1fr_340px] md:gap-10">
-        <Reveal className="max-w-[560px] rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
+      {/* phone: one compact panel, four even buttons, only the details the buttons do not repeat */}
+      <Reveal className="relative z-[2] md:hidden">
+        <div className="rounded-[18px] border border-white/[0.08] bg-[#0b0b0d]/[0.92] p-4">
+          <div className="flex items-center justify-between gap-3">
+            <Tag>Contact</Tag>
+            <span className="font-mono text-[11.5px] text-[#bdbdc3]">
+              Bengaluru · {time} <span className="text-[#66666d]">IST</span>
+            </span>
+          </div>
+          <h2 className="mt-3 text-[clamp(19px,5.6vw,23px)] leading-[1.15] tracking-[-0.02em] text-white">
+            Building something?
+            <span className="block text-[#8e8e94]">If I&apos;d be useful, write to me.</span>
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-[14px]">
+            <a href={`mailto:${EMAIL}`} className="flex h-11 items-center justify-center rounded-[10px] bg-lime font-medium text-black active:opacity-85">
+              Email me
+            </a>
+            <button type="button" onClick={copy} aria-live="polite" className="flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#1c1c1f] text-white active:bg-[#2a2a2e]">
+              {copied ? <Check size={15} strokeWidth={2} className="text-lime" /> : <Copy size={15} strokeWidth={1.8} />}
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-[10px] bg-[#1c1c1f] text-white active:bg-[#2a2a2e]">
+              LinkedIn ↗
+            </a>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-[10px] bg-[#1c1c1f] text-white active:bg-[#2a2a2e]">
+              GitHub ↗
+            </a>
+          </div>
+          <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="mt-3 flex items-center justify-between border-t border-white/[0.07] pt-3 text-[13px]">
+            <span className="text-[#8e8e94]">Phone</span>
+            <span className="text-white">{PHONE}</span>
+          </a>
+        </div>
+      </Reveal>
+
+      <div className="relative z-[2] hidden items-end gap-10 md:grid md:grid-cols-[1fr_340px]">
+        <Reveal className="max-w-[560px]">
           <Tag>Contact</Tag>
           <h2 className="mt-4 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.08] tracking-[-0.03em] text-white">
             Building something?
