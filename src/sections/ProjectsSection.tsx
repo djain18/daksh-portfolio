@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 interface Project {
@@ -50,14 +50,32 @@ const PROJECTS: Project[] = [
 
 const TOTAL_CARDS = PROJECTS.length;
 
+// The stacked sticky-card effect needs cards shorter than the screen, which
+// only holds from the md breakpoint up. Below it, cards sit in a plain list.
+function useIsDesktop() {
+  const query = '(min-width: 768px)';
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return matches;
+}
+
 function ProjectCard({
   project,
   index,
   progress,
+  isDesktop,
 }: {
   project: Project;
   index: number;
   progress: ReturnType<typeof useScroll>['scrollYProgress'];
+  isDesktop: boolean;
 }) {
   const targetScale = 1 - (TOTAL_CARDS - 1 - index) * 0.03;
   const scaleStart = index / TOTAL_CARDS;
@@ -65,15 +83,15 @@ function ProjectCard({
 
   return (
     <div
-      className="sticky top-24 md:top-32 h-[85vh] flex items-start justify-center"
-      style={{ top: `${index * 28}px` }}
+      className="mb-5 last:mb-0 md:mb-0 md:sticky md:top-[var(--card-top)] md:h-[85vh] flex items-start justify-center"
+      style={{ '--card-top': `${index * 28}px` } as React.CSSProperties}
     >
       <motion.div
-        style={{ scale, background: '#0C0C0C' }}
-        className="w-full rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] p-6 sm:p-10 md:p-14"
+        style={{ scale: isDesktop ? scale : 1, background: '#0C0C0C' }}
+        className="w-full rounded-[28px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] p-5 sm:p-10 md:p-14"
       >
         {/* Top row */}
-        <div className="flex items-center gap-4 sm:gap-6 md:gap-8 mb-6 sm:mb-8 md:mb-10">
+        <div className="flex items-center gap-4 sm:gap-6 md:gap-8 mb-5 sm:mb-8 md:mb-10">
           <span
             className="font-black text-[#D7E2EA] leading-none"
             style={{ fontSize: 'clamp(3rem, 10vw, 140px)' }}
@@ -125,7 +143,7 @@ function ProjectCard({
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#D7E2EA]/80 hover:text-[#D7E2EA] font-light uppercase tracking-wider text-xs sm:text-sm transition-colors w-fit"
+              className="inline-flex items-center gap-2 py-1.5 text-[#D7E2EA]/80 hover:text-[#D7E2EA] font-light uppercase tracking-wider text-xs sm:text-sm transition-colors w-fit"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -143,7 +161,7 @@ function ProjectCard({
               href={project.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#D7E2EA]/80 hover:text-[#D7E2EA] font-light uppercase tracking-wider text-xs sm:text-sm transition-colors w-fit"
+              className="inline-flex items-center gap-2 py-1.5 text-[#D7E2EA]/80 hover:text-[#D7E2EA] font-light uppercase tracking-wider text-xs sm:text-sm transition-colors w-fit"
             >
               View live demo
             </a>
@@ -160,6 +178,7 @@ export default function ProjectsSection() {
     target: containerRef,
     offset: ['start start', 'end end'],
   });
+  const isDesktop = useIsDesktop();
 
   return (
     <section
@@ -180,6 +199,7 @@ export default function ProjectsSection() {
             project={project}
             index={index}
             progress={scrollYProgress}
+            isDesktop={isDesktop}
           />
         ))}
       </div>

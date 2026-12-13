@@ -39,7 +39,7 @@ export default function FooterSection() {
   return (
     <footer
       id="contact"
-      className="bg-[#0C0C0C] px-5 sm:px-8 md:px-10 pt-20 sm:pt-24 md:pt-28 pb-12"
+      className="bg-[#0C0C0C] px-5 sm:px-8 md:px-10 pt-16 sm:pt-24 md:pt-28 pb-10 sm:pb-12"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-12 sm:gap-16">
         <FadeIn y={40}>
@@ -55,13 +55,13 @@ export default function FooterSection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {CONTACTS.map(({ label, href, Icon }) => {
               const inner = (
-                <div className="flex items-center gap-4 rounded-2xl border border-[#D7E2EA]/20 bg-[#141414] px-6 py-5 transition-colors duration-200 hover:border-[#D7E2EA]/50">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#D7E2EA]/20 bg-[#141414] px-4 sm:px-6 py-4 sm:py-5 transition-colors duration-200 hover:border-[#D7E2EA]/50">
                   <Icon
                     className="text-[#BBCCD7] flex-shrink-0"
                     size={26}
                     strokeWidth={1.5}
                   />
-                  <span className="text-[#D7E2EA] font-light tracking-wide text-sm sm:text-base break-all">
+                  <span className="text-[#D7E2EA] font-light tracking-wide text-sm sm:text-base [overflow-wrap:anywhere] min-w-0">
                     {label}
                   </span>
                 </div>
@@ -86,14 +86,14 @@ export default function FooterSection() {
           {CREDENTIALS.map(({ label, Icon }) => (
             <div
               key={label}
-              className="flex items-center gap-4 rounded-2xl border border-[#D7E2EA]/20 bg-[#141414] px-6 py-5 transition-colors duration-200 hover:border-[#D7E2EA]/50"
+              className="flex items-center gap-4 rounded-2xl border border-[#D7E2EA]/20 bg-[#141414] px-4 sm:px-6 py-4 sm:py-5 transition-colors duration-200 hover:border-[#D7E2EA]/50"
             >
               <Icon
                 className="text-[#BBCCD7] flex-shrink-0"
                 size={26}
                 strokeWidth={1.5}
               />
-              <span className="text-[#D7E2EA] font-light tracking-wide text-sm sm:text-base break-all">
+              <span className="text-[#D7E2EA] font-light tracking-wide text-sm sm:text-base break-words min-w-0">
                 {label}
               </span>
             </div>
