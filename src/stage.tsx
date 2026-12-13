@@ -96,9 +96,12 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // card shape by clip-path, so the canvas keeps one size and never reallocates (no blink)
   const clip = useTransform(card, (c) => {
     const w = window.innerWidth, h = window.innerHeight;
-    const t = c * Math.min(Math.max(84, 0.13 * h), 120);
-    const sd = c * Math.min(Math.max(14, 0.15 * w), 260);
-    const bt = c * Math.min(Math.max(220, 0.3 * h), 260);
+    const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(lo, v), hi);
+    // desktop: a narrower card, so the widgets can sit across its edges (OnePlace mirrors these)
+    const desk = w >= 1024;
+    const t = c * (desk ? clamp(0.15 * h, 84, 150) : clamp(0.13 * h, 84, 120));
+    const sd = c * (desk ? clamp(0.22 * w, 14, 460) : clamp(0.15 * w, 14, 260));
+    const bt = c * clamp(0.3 * h, 220, 260);
     return `inset(${t.toFixed(1)}px ${sd.toFixed(1)}px ${bt.toFixed(1)}px ${sd.toFixed(1)}px round ${(c * 26).toFixed(1)}px)`;
   });
   const pale = useTransform(card, [0, 1], ['#000000', '#e6e6ea']);
