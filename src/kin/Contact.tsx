@@ -12,7 +12,7 @@ export default function Contact() {
   // settle back to a calm bust, as in the hero. On phones the section is one screen tall,
   // so the pose sits at its top (reached at the end of the page) and frames the head
   // between the two-line title and the panel.
-  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
   useBustPose('contact', ref, phone ? 0 : 0.35, phone ? { x: 0, y: 0, z: 2.15, turn: 0 } : { x: 0, y: -0.02, z: 0.75, turn: 0 });
 
   const [time, setTime] = useState(() => clock.format(new Date()));
@@ -33,15 +33,15 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-5 pt-[46svh] sm:px-8 md:pb-14 md:pt-[46vh]">
+    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col justify-end px-4 pb-5 pt-[46svh] sm:px-8 lg:pb-14 lg:pt-[46vh]">
       {/* phone: the bookend in two lines at the top, as the hero opens, above the head */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[11svh] z-0 text-center md:hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[11svh] z-0 text-center lg:hidden">
         <motion.p
           initial={{ opacity: 0, letterSpacing: '0.3em' }}
           whileInView={{ opacity: 1, letterSpacing: '0.04em' }}
           viewport={{ once: false, amount: 0.6 }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          className="font-pixel text-[23vw] leading-[0.9] text-[#b6b6bb]"
+          className="font-pixel text-[min(23vw,19svh)] leading-[0.9] text-[#b6b6bb]"
         >
           LET&apos;S
           <br />
@@ -51,7 +51,7 @@ export default function Contact() {
       {/* desktop: bookend to the hero line, drawn under the bust */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-[58vh] z-0 hidden justify-center overflow-hidden md:flex"
+        className="pointer-events-none absolute inset-x-0 bottom-[58vh] z-0 hidden justify-center overflow-hidden lg:flex"
       >
         <motion.p
           initial={{ opacity: 0, letterSpacing: '0.3em' }}
@@ -65,7 +65,7 @@ export default function Contact() {
       </div>
 
       {/* phone: one compact panel, four even buttons, only the details the buttons do not repeat */}
-      <Reveal className="relative z-[2] md:hidden">
+      <Reveal className="relative z-[2] mx-auto w-full max-w-[520px] lg:hidden">
         <div className="rounded-[18px] border border-white/[0.08] bg-[#0b0b0d]/[0.92] p-4">
           <div className="flex items-center justify-between gap-3">
             <Tag>Contact</Tag>
@@ -99,8 +99,8 @@ export default function Contact() {
         </div>
       </Reveal>
 
-      <div className="relative z-[2] hidden items-end gap-10 md:grid md:grid-cols-[1fr_340px]">
-        <Reveal className="max-w-[560px]">
+      <div className="relative z-[2] hidden items-end gap-10 lg:grid lg:grid-cols-[1fr_340px]">
+        <Reveal className="xl:[text-shadow:0_0_14px_#000,0_0_28px_#000,0_0_3px_#000] max-w-[560px] rounded-[16px] bg-[#0b0b0d]/90 p-5 xl:bg-transparent xl:p-0">
           <Tag>Contact</Tag>
           <h2 className="mt-4 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.08] tracking-[-0.03em] text-white">
             Building something?

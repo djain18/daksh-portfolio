@@ -132,7 +132,7 @@ export default function Projects() {
   return (
     <section id="projects" ref={ref} className="relative z-[2] min-h-[190vh] px-4 pb-24 pt-[60vh] sm:px-8 md:pt-[52vh]">
       <div className="w-full max-w-[540px] md:ml-[3%]">
-        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
+        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 xl:bg-transparent xl:p-0">
           <div className="flex flex-wrap items-center gap-3">
             <Tag dot="bg-[#7c5cff]">Projects</Tag>
             <span className="text-[12px] text-[#8e8e94]">Shipped, with the code public</span>

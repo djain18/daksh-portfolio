@@ -167,7 +167,7 @@ export default function Work() {
   return (
     <section id="work" ref={ref} className="relative z-[2] min-h-[180vh] scroll-mt-0 px-4 pb-24 pt-[38vh] sm:px-8 md:pt-[30vh]">
       <div className="ml-auto w-full max-w-[520px] md:mr-[4%]">
-        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
+        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 xl:bg-transparent xl:p-0">
           <div className="flex flex-wrap items-center gap-3">
             <Tag>Work</Tag>
             <span className="text-[12px] text-[#8e8e94]">Seven startups since 2025</span>

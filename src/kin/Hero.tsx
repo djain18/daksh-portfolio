@@ -12,7 +12,7 @@ export default function Hero() {
   const lift = useTransform(scrollYProgress, [0, 0.55], [0, -40]);
 
   return (
-    <section id="top" ref={ref} className="relative h-[100svh] min-h-[600px]">
+    <section id="top" ref={ref} className="relative h-[100svh] min-h-[600px] [@media(max-height:520px)]:min-h-0">
       {/* the big line sits under the bust, which is drawn above it */}
       <motion.div
         aria-hidden="true"
@@ -43,9 +43,9 @@ export default function Hero() {
 
       <motion.div
         style={{ opacity: fade, y: lift }}
-        className="absolute bottom-6 left-4 right-4 z-[2] sm:bottom-9 sm:left-8 sm:right-auto sm:max-w-[440px]"
+        className="absolute bottom-6 left-4 right-4 z-[2] sm:bottom-9 sm:left-8 sm:right-auto sm:max-w-[440px] [@media(max-height:520px)]:bottom-3"
       >
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} className="rounded-[16px] bg-[#0b0b0d]/90 p-4 sm:bg-transparent sm:p-0">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} className="xl:[text-shadow:0_0_14px_#000,0_0_28px_#000,0_0_3px_#000] rounded-[16px] bg-[#0b0b0d]/90 p-4 xl:bg-transparent xl:p-0 [@media(max-height:520px)]:p-3">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-2.5 py-[5px] text-[12px] text-white">
               <span className="h-[5px] w-[5px] rounded-full bg-lime" aria-hidden="true" />
@@ -53,7 +53,7 @@ export default function Hero() {
             </span>
             <span className="text-[12px] text-[#8e8e94]">Bengaluru · BCA, Christ University &apos;27</span>
           </div>
-          <p className="mt-4 text-[clamp(1.45rem,2.4vw,1.85rem)] font-normal leading-[1.18] tracking-[-0.02em] text-white">
+          <p className="mt-4 [@media(max-height:520px)]:mt-2 [@media(max-height:520px)]:text-[1.15rem] text-[clamp(1.45rem,2.4vw,1.85rem)] font-normal leading-[1.18] tracking-[-0.02em] text-white">
             I build the systems early-stage startups run on.
             <span className="block text-[#8e8e94]">Growth, ops and AI. Strongest at AI and automation.</span>
           </p>

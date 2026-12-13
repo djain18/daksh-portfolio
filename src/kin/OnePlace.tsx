@@ -303,13 +303,13 @@ export default function OnePlace() {
         {/* title inside the card */}
         <motion.div
           style={{ opacity: titleOpacity, y: titleY }}
-          className="absolute inset-x-0 top-[calc(clamp(84px,13vh,120px)+28px)] z-[2] text-center lg:top-[calc(var(--ct)+28px)]"
+          className="absolute inset-x-0 top-[calc(clamp(84px,13vh,120px)+28px)] z-[2] text-center lg:top-[calc(var(--ct)+28px)] [@media(max-height:520px)_and_(max-width:1023px)]:top-[66px]"
         >
           <span className="inline-flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-2.5 py-[5px] text-[12px] text-white">
             <span className="h-[5px] w-[5px] rounded-full bg-lime" aria-hidden="true" />
             How I work
           </span>
-          <h2 className="mt-3 text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.15] tracking-[-0.02em] text-white">
+          <h2 className="mt-3 [@media(max-height:520px)_and_(max-width:1023px)]:mt-1.5 [@media(max-height:520px)_and_(max-width:1023px)]:text-[1.15rem] text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.15] tracking-[-0.02em] text-white">
             Everything I work on,
             <span className="block text-[#9a9aa2]">in one place.</span>
           </h2>
@@ -348,13 +348,13 @@ export default function OnePlace() {
         </div>
 
         {/* phone and tablet: the four tasks as tabs, then the prompt, in the band under the card */}
-        <div className="absolute inset-x-4 bottom-4 z-[2] mx-auto max-w-[520px] space-y-2 lg:hidden">
+        <div className="absolute inset-x-4 bottom-4 z-[2] mx-auto max-w-[520px] space-y-2 lg:hidden [@media(max-height:520px)_and_(max-width:1023px)]:bottom-3 [@media(max-height:520px)_and_(max-width:1023px)]:max-w-[440px] [@media(max-height:520px)_and_(max-width:1023px)]:space-y-1.5">
           <Float p={p} from={0.2} className="relative w-full">
             <div className="flex gap-1.5">
               {TASKS.map((t) => (
                 <span
                   key={t.key}
-                  className={`flex-1 rounded-[9px] py-1.5 text-center text-[12px] transition-colors duration-300 ${key === t.key ? 'bg-lime text-black' : 'bg-[#232327]/90 text-white'}`}
+                  className={`flex-1 rounded-[9px] py-2 text-center text-[13px] sm:py-1.5 sm:text-[12px] transition-colors duration-300 ${key === t.key ? 'bg-lime text-black' : 'bg-[#232327]/90 text-white'}`}
                 >
                   {t.label}
                 </span>
