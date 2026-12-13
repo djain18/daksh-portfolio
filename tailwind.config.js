@@ -4,7 +4,18 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        kanit: ['Kanit', 'sans-serif'],
+        sans: ['Geist', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono: ['"Geist Mono"', '"SF Mono"', 'Menlo', 'Consolas', 'monospace'],
+      },
+      colors: {
+        accent: '#aa88ff',
+        ink: '#dddddd',
+        muted: '#8a8a8a',
+        chip: '#1c1c1c',
+        line: '#2a2a2a',
+        panel: '#0b0b0b',
+        card: '#141414',
       },
     },
   },

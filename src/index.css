@@ -2,26 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
 html {
   scroll-behavior: smooth;
+  background: #000;
+  color: #dddddd;
+  -webkit-text-size-adjust: 100%;
 }
 
-html,
-body,
-#root {
-  background: #0c0c0c;
-  font-family: 'Kanit', sans-serif;
+body {
+  margin: 0;
+  background: #000;
+  font-family: 'Geist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.hero-heading {
-  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+::selection {
+  background: #aa88ff;
+  color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  /* Axon UI type: uppercase mono, 13 px */
+  .ui-mono {
+    font-family: 'Geist Mono', 'SF Mono', Menlo, Consolas, monospace;
+    text-transform: uppercase;
+    font-size: 13px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+  }
+  .glow {
+    mix-blend-mode: plus-lighter;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* dark panel with a fine dot grid, for project visuals */
+  .dot-panel {
+    background-color: #0b0b0b;
+    background-image: radial-gradient(rgba(221, 221, 221, 0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .btn-solid {
+    @apply inline-flex items-center justify-center gap-2 bg-white text-black font-normal text-[13.5px] px-[18px] py-[10px] rounded-[6px] transition-opacity duration-300 hover:opacity-80;
+  }
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 border border-line text-ink font-normal text-[13.5px] px-[18px] py-[10px] rounded-[6px] transition-colors duration-300 hover:border-muted;
+  }
 }

@@ -1,21 +1,20 @@
-import HeroSection from './sections/HeroSection';
-import MarqueeSection from './sections/MarqueeSection';
-import AboutSection from './sections/AboutSection';
-import ExperienceSection from './sections/ExperienceSection';
-import ServicesSection from './sections/ServicesSection';
-import ProjectsSection from './sections/ProjectsSection';
-import FooterSection from './sections/FooterSection';
+import { MotionConfig } from 'framer-motion';
+import Hero from './sections/Hero';
+import TopBar from './sections/TopBar';
+import Log from './sections/Log';
+import Projects from './sections/Projects';
+import Contact from './sections/Contact';
 
 export default function App() {
   return (
-    <main className="bg-[#0C0C0C]" style={{ overflowX: 'clip' }}>
-      <HeroSection />
-      <MarqueeSection />
-      <AboutSection />
-      <ExperienceSection />
-      <ServicesSection />
-      <ProjectsSection />
-      <FooterSection />
-    </main>
+    <MotionConfig reducedMotion="user">
+      <TopBar />
+      <main className="bg-black" style={{ overflowX: 'clip' }}>
+        <Hero />
+        <Log />
+        <Projects />
+        <Contact />
+      </main>
+    </MotionConfig>
   );
 }
