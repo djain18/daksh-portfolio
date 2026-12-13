@@ -7,3 +7,6 @@ dist-ssr
 
 # Personal documents - never publish
 *.pdf
+
+# design comps, not part of the site
+design-samples/

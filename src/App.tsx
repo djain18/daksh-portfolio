@@ -1,20 +1,25 @@
 import { MotionConfig } from 'framer-motion';
-import Hero from './sections/Hero';
-import TopBar from './sections/TopBar';
-import Log from './sections/Log';
-import Projects from './sections/Projects';
-import Contact from './sections/Contact';
+import { StageProvider } from './stage';
+import PillNav from './kin/PillNav';
+import Hero from './kin/Hero';
+import OnePlace from './kin/OnePlace';
+import Work from './kin/Work';
+import Projects from './kin/Projects';
+import Contact from './kin/Contact';
 
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <TopBar />
-      <main className="bg-black" style={{ overflowX: 'clip' }}>
-        <Hero />
-        <Log />
-        <Projects />
-        <Contact />
-      </main>
+      <StageProvider>
+        <PillNav />
+        <main className="relative" style={{ overflowX: 'clip' }}>
+          <Hero />
+          <OnePlace />
+          <Work />
+          <Projects />
+          <Contact />
+        </main>
+      </StageProvider>
     </MotionConfig>
   );
 }

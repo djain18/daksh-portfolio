@@ -1,0 +1,138 @@
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion';
+import { startBust, type BustHandle, type BustView } from './hero/bust';
+
+/*
+ * One particle bust sits behind the whole page. Sections:
+ *  - register a camera pose at an anchor (`useBustPose`); scroll interpolates
+ *    between neighbouring anchors and eases the bust there
+ *  - can shrink the stage into a rounded card on a pale page (`card`, 0..1),
+ *    the "everything in one place" beat
+ */
+
+interface Stage {
+  card: MotionValue<number>;
+  register: (id: string, get: () => { y: number; view: BustView }) => () => void;
+}
+
+const StageCtx = createContext<Stage | null>(null);
+export const useStage = () => {
+  const s = useContext(StageCtx);
+  if (!s) throw new Error('StageProvider missing');
+  return s;
+};
+
+const KEYS = ['x', 'y', 'z', 'turn', 'scatter'] as const;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+export function StageProvider({ children }: { children: ReactNode }) {
+  const card = useMotionValue(0);
+  const anchors = useRef(new Map<string, () => { y: number; view: BustView }>());
+  const bust = useRef<BustHandle | null>(null);
+  const holder = useRef<HTMLDivElement>(null);
+
+  // stage: start the bust once
+  useEffect(() => {
+    const el = holder.current;
+    if (!el) return;
+    let cancelled = false;
+    const mobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    startBust(el, { mobile, reduced })
+      .then((h) => {
+        if (cancelled) h.stop();
+        else {
+          bust.current = h;
+          update();
+        }
+      })
+      .catch(() => {
+        /* no WebGL2: the page still reads on black */
+      });
+    return () => {
+      cancelled = true;
+      bust.current?.stop();
+      bust.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // scroll position -> camera pose between the two nearest anchors
+  const update = () => {
+    const h = bust.current;
+    if (!h || anchors.current.size === 0) return;
+    const list = [...anchors.current.values()].map((g) => g()).sort((a, b) => a.y - b.y);
+    const y = window.scrollY;
+    let view = list[0].view;
+    if (y >= list[list.length - 1].y) view = list[list.length - 1].view;
+    else
+      for (let i = 0; i < list.length - 1; i++) {
+        const a = list[i], b = list[i + 1];
+        if (y >= a.y && y < b.y) {
+          const t = smooth((y - a.y) / Math.max(1, b.y - a.y));
+          view = { ...a.view };
+          KEYS.forEach((k) => (view[k] = a.view[k] + (b.view[k] - a.view[k]) * t));
+          break;
+        }
+      }
+    h.setView(view);
+  };
+  useEffect(() => {
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const register: Stage['register'] = (id, get) => {
+    anchors.current.set(id, get);
+    requestAnimationFrame(update);
+    return () => anchors.current.delete(id);
+  };
+
+  // card shape: inset and corner radius grow, page behind turns pale
+  const inset = useTransform(card, (c) => c);
+  const top = useTransform(inset, (c) => `calc(${c} * clamp(84px, 13vh, 120px))`);
+  const side = useTransform(inset, (c) => `calc(${c} * clamp(14px, 15vw, 260px))`);
+  const bottom = useTransform(inset, (c) => `calc(${c} * clamp(220px, 30vh, 260px))`);
+  const radius = useTransform(inset, (c) => `${c * 26}px`);
+  const pale = useTransform(card, [0, 1], ['#000000', '#e6e6ea']);
+  // clear in the hero, so the big line shows around the bust; black once it is a card
+  const fill = useTransform(card, (c) => `rgba(0,0,0,${Math.min(1, c * 25)})`);
+
+  return (
+    <StageCtx.Provider value={{ card, register }}>
+      <motion.div className="fixed inset-0 z-0" style={{ backgroundColor: pale }} aria-hidden="true" />
+      <motion.div
+        className="pointer-events-none fixed z-[1] overflow-hidden"
+        style={{ top, left: side, right: side, bottom, borderRadius: radius, backgroundColor: fill }}
+        aria-hidden="true"
+      >
+        {/* soft glow under the shoulders, as in Kin */}
+        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-[radial-gradient(60%_70%_at_50%_100%,rgba(212,220,99,0.22),rgba(170,140,255,0.10)_45%,transparent_75%)]" />
+        <div ref={holder} className="absolute inset-0" />
+      </motion.div>
+      {children}
+    </StageCtx.Provider>
+  );
+}
+
+/** Registers a camera pose at a point of a section (0 = its top, 1 = its bottom). */
+export function useBustPose(id: string, ref: React.RefObject<HTMLElement>, at: number, view: Partial<BustView>) {
+  const { register } = useStage();
+  const v = useRef(view);
+  v.current = view;
+  useEffect(
+    () =>
+      register(id, () => {
+        const el = ref.current;
+        const y = el ? el.getBoundingClientRect().top + window.scrollY + el.offsetHeight * at - window.innerHeight * 0.0 : 0;
+        return { y, view: { x: 0, y: 0, z: 0, turn: 0, scatter: 0, ...v.current } };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [id, at],
+  );
+}

@@ -7,7 +7,7 @@ export const LINKEDIN = 'https://www.linkedin.com/in/daksh-jain-growth-engineer'
 export const GITHUB = 'https://github.com/djain18';
 export const PHONE = '+91 9380066165';
 
-export const HEADLINE = 'I build AI automation for early-stage startups.';
+export type Area = 'growth' | 'ops' | 'ai';
 
 export interface Role {
   company: string;
@@ -16,11 +16,13 @@ export interface Role {
   summary: string;
   points: string[];
   stat?: { value: string; label: string };
+  tags: Area[];
 }
 
 export const ROLES: Role[] = [
   {
     company: 'Multibagg AI',
+    tags: ['growth'],
     role: 'Growth',
     dates: 'Nov 2026 - Now',
     summary:
@@ -29,6 +31,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'Godel Earth',
+    tags: ['ai', 'ops'],
     role: "Founder's Office, AI Infrastructure & Tooling",
     dates: 'Aug 2026 - Oct 2026',
     summary:
@@ -41,6 +44,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'SUPR',
+    tags: ['ai'],
     role: 'AI Video Production Intern',
     dates: 'May 2026 - Jun 2026',
     summary:
@@ -53,6 +57,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'Fleetooo',
+    tags: ['ops'],
     role: 'Tech Intern',
     dates: 'Apr 2026 - May 2026',
     summary:
@@ -64,6 +69,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'Fire In The Belly',
+    tags: ['ai', 'ops'],
     role: "Founder's Office, AI Automation",
     dates: 'Jan 2026 - Apr 2026',
     summary:
@@ -76,6 +82,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'Stratezic',
+    tags: ['growth', 'ai'],
     role: 'AI Automation Marketing',
     dates: 'Dec 2025 - Mar 2026',
     summary:
@@ -88,6 +95,7 @@ export const ROLES: Role[] = [
   },
   {
     company: 'ClapNow',
+    tags: ['growth', 'ops'],
     role: "Founder's Office, Growth & Ops",
     dates: 'Aug 2025 - Dec 2025',
     summary:
@@ -110,7 +118,8 @@ export interface Project {
   github?: string;
   live?: string;
   cards: { label: string; value: string; note?: string }[];
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; video?: string };
+  flow?: 'pipeline' | 'scan';
 }
 
 export const PROJECTS: Project[] = [
@@ -125,7 +134,7 @@ export const PROJECTS: Project[] = [
     tech: ['Python + FastAPI', 'React', 'Multi-LLM pipeline'],
     github: 'https://github.com/djain18/internship-automation-pipeline',
     live: 'https://rise-web-kappa.vercel.app',
-    image: { src: 'rise.jpg', alt: 'The Rise home page, live on Vercel' },
+    image: { src: 'rise.jpg', video: 'rise.mp4', alt: 'The Rise home page, live on Vercel, with its animated sky and trees' },
     cards: [
       { label: 'Pipeline', value: 'Nightly', note: 'Collect, filter, publish' },
       { label: 'Quality gate', value: 'CI eval set', note: 'Runs on every push' },
@@ -141,6 +150,7 @@ export const PROJECTS: Project[] = [
       'Cut manual sales effort by about 60% while lifting cold-email response rates by 35%.',
     tech: ['Web scraping', 'LLM personalisation', 'Outreach automation'],
     github: 'https://github.com/djain18/lead-generation-pipeline',
+    flow: 'pipeline',
     cards: [
       { label: 'Manual effort', value: '-60%' },
       { label: 'Cold-email responses', value: '+35%' },
@@ -156,6 +166,7 @@ export const PROJECTS: Project[] = [
     impact:
       'Manual data entry was eliminated, so products can be listed at scale without the busywork.',
     tech: ['Document parsing', 'Structured extraction', 'AI automation'],
+    flow: 'scan',
     cards: [
       { label: 'Input', value: 'Any brochure' },
       { label: 'Manual entry', value: 'Zero', note: 'Structured rows out' },

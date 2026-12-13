@@ -1,0 +1,158 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import CountUp from '../components/CountUp';
+import { PROJECTS } from '../data';
+import { useBustPose } from '../stage';
+import { Reveal, Tag, darkCard } from './Work';
+
+const BASE = import.meta.env.BASE_URL;
+const EASE = [0.22, 1, 0.36, 1] as const;
+const SHORT = ['Rise', 'Lead engine', 'Catalog'];
+
+export default function Projects() {
+  const ref = useRef<HTMLElement>(null);
+  // the bust re-forms on the right after the burst
+  useBustPose('projects-in', ref, 0.16, { x: -0.36, y: -0.04, z: -2.05, turn: -0.5 });
+  useBustPose('projects-hold', ref, 0.75, { x: -0.34, y: -0.06, z: -1.95, turn: -0.42 });
+  const [i, setI] = useState(0);
+  const p = PROJECTS[i];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.isContentEditable || /input|textarea|select/i.test(t.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= PROJECTS.length) {
+        const r = ref.current?.getBoundingClientRect();
+        if (r && r.top < window.innerHeight && r.bottom > 0) setI(n - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <section id="projects" ref={ref} className="relative z-[2] min-h-[190vh] px-4 pb-24 pt-[60vh] sm:px-8 md:pt-[52vh]">
+      <div className="w-full max-w-[540px] md:ml-[3%]">
+        <Reveal className="rounded-[16px] bg-black/75 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <div className="flex flex-wrap items-center gap-3">
+            <Tag dot="bg-[#7c5cff]">Projects</Tag>
+            <span className="text-[12px] text-[#8e8e94]">Shipped, with the code public</span>
+          </div>
+          <h2 className="mt-4 text-[clamp(1.6rem,3vw,2.3rem)] leading-[1.12] tracking-[-0.025em] text-white">
+            Systems that do the busywork.
+            <span className="block text-[#8e8e94]">And check before they ship.</span>
+          </h2>
+          <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-[#a0a0a7]">
+            Pipelines that collect, filter and publish on their own, with an eval set or a verification step before anything
+            goes out.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-6">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Projects">
+            {PROJECTS.map((pr, k) => (
+              <button
+                key={pr.number}
+                type="button"
+                role="tab"
+                aria-selected={i === k}
+                onClick={() => setI(k)}
+                className={`flex items-center gap-2 rounded-[9px] px-3 py-[7px] text-[13px] transition-colors ${
+                  i === k ? 'bg-white text-black' : 'bg-[#1c1c1f] text-[#d6d6da] hover:bg-[#2a2a2e]'
+                }`}
+              >
+                {SHORT[k]}
+                <kbd className={`rounded-[5px] px-1.5 font-mono text-[10.5px] ${i === k ? 'bg-black/10' : 'bg-white/10'}`}>{k + 1}</kbd>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.15} className="mt-4">
+          <div className={`${darkCard} overflow-hidden`} role="tabpanel">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={p.number}
+                initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
+                transition={{ duration: 0.45, ease: EASE }}
+              >
+                {p.image && (
+                  <div className="border-b border-white/[0.07] bg-black">
+                    {p.image.video ? (
+                      <video
+                        src={`${BASE}${p.image.video}`}
+                        poster={`${BASE}${p.image.src}`}
+                        aria-label={p.image.alt}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="block aspect-[16/10] w-full object-cover"
+                      />
+                    ) : (
+                      <img src={`${BASE}${p.image.src}`} alt={p.image.alt} className="block aspect-[16/10] w-full object-cover" />
+                    )}
+                  </div>
+                )}
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#8e8e94]">
+                      {p.number} · {p.category}
+                    </p>
+                    {p.live && (
+                      <span className="flex items-center gap-1.5 text-[11.5px] text-lime">
+                        <span className="h-[5px] w-[5px] rounded-full bg-lime" aria-hidden="true" />
+                        Live
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2 text-[21px] leading-snug tracking-[-0.02em] text-white">{p.name}</h3>
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-[#a0a0a7]">{p.description}</p>
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-white">{p.impact}</p>
+
+                  <ul className={`mt-5 grid gap-2 ${p.cards.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    {p.cards.map((c) => (
+                      <li key={c.label} className="rounded-[12px] bg-white/[0.04] p-3">
+                        <p className="text-[11px] leading-snug text-[#8e8e94]">{c.label}</p>
+                        <p className="mt-1.5 text-[20px] font-light leading-none tracking-[-0.03em] text-white">
+                          <CountUp value={c.value} />
+                        </p>
+                        {c.note && <p className="mt-1 text-[11px] text-[#66666d]">{c.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    {p.tech.map((t) => (
+                      <span key={t} className="rounded-[7px] bg-white/[0.06] px-2 py-1 text-[11.5px] text-[#bdbdc3]">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  {(p.live || p.github) && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {p.live && (
+                        <a href={p.live} target="_blank" rel="noopener noreferrer" className="rounded-[9px] bg-lime px-3.5 py-2 text-[13px] font-medium text-black transition-opacity hover:opacity-85">
+                          Live demo ↗
+                        </a>
+                      )}
+                      {p.github && (
+                        <a href={p.github} target="_blank" rel="noopener noreferrer" className="rounded-[9px] bg-white/[0.08] px-3.5 py-2 text-[13px] text-white transition-colors hover:bg-white/[0.14]">
+                          GitHub ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
