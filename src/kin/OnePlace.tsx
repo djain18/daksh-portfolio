@@ -137,7 +137,7 @@ export default function OnePlace() {
           <Float p={p} from={0.3} dx={-30} className="left-[9%] top-[58%] w-[240px]">
             <Chip icon={Instagram} title="Reels & carousels" sub="Multibagg AI, built for reach" />
           </Float>
-          <Float p={p} from={0.34} dx={-20} className="left-[3%] top-[45%]">
+          <Float p={p} from={0.34} dx={-20} className="left-[4%] top-[52%]">
             <span className={`${glass} block px-3 py-2 text-[12.5px] text-[#111]`}>Claude Code ⌘K</span>
           </Float>
           <Float p={p} from={0.28} dx={30} className="right-[6%] top-[22%] w-[250px]">
