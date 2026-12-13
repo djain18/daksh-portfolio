@@ -1,13 +1,73 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Building2, FileText, Filter, Inbox, ListChecks, Mail, PenLine, Rows3, ScanSearch, ScanText, ShieldCheck, Upload,
+  type LucideIcon,
+} from 'lucide-react';
 import CountUp from '../components/CountUp';
-import { PROJECTS } from '../data';
+import { PROJECTS, type Project, type StepIcon } from '../data';
 import { useBustPose } from '../stage';
 import { Reveal, Tag, darkCard } from './Work';
 
 const BASE = import.meta.env.BASE_URL;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SHORT = ['Rise', 'Lead engine', 'Catalog'];
+
+const ICONS: Record<StepIcon, LucideIcon> = {
+  collect: Inbox, filter: Filter, shield: ShieldCheck, publish: Upload,
+  find: Building2, scrape: ScanSearch, write: PenLine, send: Mail,
+  doc: FileText, parse: ScanText, extract: ListChecks, rows: Rows3,
+};
+
+// four steps on one rail; a lime pulse runs along it and each step lights as it passes
+// (CSS keyframes in index.css, transform and colour only)
+function Pipeline({ steps }: { steps: Project['steps'] }) {
+  return (
+    <div className="relative mt-5 rounded-[12px] border border-white/[0.06] bg-white/[0.025] px-2 pb-3.5 pt-4">
+      <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[33px] h-px bg-white/[0.12]" aria-hidden="true" />
+      <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[32px] h-[3px] overflow-hidden" aria-hidden="true">
+        <span className="pipe-pulse block h-full w-full">
+          <span className="block h-[3px] w-12 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_14px_rgba(228,239,75,0.85)]" />
+        </span>
+      </div>
+      <ol className="relative grid grid-cols-4">
+        {steps.map((st, k) => {
+          const Icon = ICONS[st.icon];
+          return (
+            <li key={st.label} className="flex flex-col items-center px-1 text-center">
+              <span
+                className="pipe-node flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/[0.1] bg-[#1c1c1f] text-white"
+                style={{ animationDelay: `${(k * 0.8 * 3.2) / 3}s` }}
+              >
+                <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span className="mt-2 text-[12.5px] leading-tight text-white">{st.label}</span>
+              <span className="mt-0.5 text-[10.5px] leading-tight text-[#7c7c83]">{st.note}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+// the live site's address bar, so the loop reads as the real product
+function BrowserBar({ url }: { url: string }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-white/[0.07] bg-[#161618] px-3 py-2" aria-hidden="true">
+      <span className="flex gap-1.5">
+        {[0, 1, 2].map((d) => (
+          <span key={d} className="h-[7px] w-[7px] rounded-full bg-white/[0.14]" />
+        ))}
+      </span>
+      <span className="mx-auto flex items-center gap-1.5 rounded-[6px] bg-white/[0.06] px-3 py-[3px] font-mono text-[10.5px] text-[#8e8e94]">
+        <span className="h-[5px] w-[5px] rounded-full bg-lime" />
+        {url}
+      </span>
+      <span className="w-[33px]" />
+    </div>
+  );
+}
 
 // the demo loop downloads and plays only while it is on screen; until then the poster shows
 function LazyVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
@@ -42,7 +102,7 @@ function LazyVideo({ src, poster, label }: { src: string; poster: string; label:
       preload="none"
       width={960}
       height={600}
-      className="block aspect-[16/10] w-full object-cover"
+      className="block aspect-[16/9] w-full object-cover object-top"
     />
   );
 }
@@ -81,10 +141,6 @@ export default function Projects() {
             Systems that do the busywork.
             <span className="block text-[#8e8e94]">And check before they ship.</span>
           </h2>
-          <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-[#a0a0a7]">
-            Pipelines that collect, filter and publish on their own, with an eval set or a verification step before anything
-            goes out.
-          </p>
         </Reveal>
 
         <Reveal delay={0.1} className="mt-6">
@@ -119,6 +175,7 @@ export default function Projects() {
               >
                 {p.image && (
                   <div className="border-b border-white/[0.07] bg-black">
+                    {p.live && <BrowserBar url={new URL(p.live).host} />}
                     {p.image.video ? (
                       <LazyVideo src={`${BASE}${p.image.video}`} poster={`${BASE}${p.image.src}`} label={p.image.alt} />
                     ) : (
@@ -140,27 +197,24 @@ export default function Projects() {
                   </div>
                   <h3 className="mt-2 text-[21px] leading-snug tracking-[-0.02em] text-white">{p.name}</h3>
                   <p className="mt-3 text-[14.5px] leading-relaxed text-[#a0a0a7]">{p.description}</p>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-white">{p.impact}</p>
 
-                  <ul className={`mt-5 grid gap-2 ${p.cards.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                    {p.cards.map((c) => (
-                      <li key={c.label} className="rounded-[12px] bg-white/[0.04] p-3">
+                  <Pipeline steps={p.steps} />
+
+                  {/* results, as a scoreboard in the pixel face of the page's big lines */}
+                  <ul className={`mt-5 grid ${p.cards.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    {p.cards.map((c, k) => (
+                      <li key={c.label} className={`min-w-0 ${k ? 'border-l border-white/[0.08] pl-4' : 'pr-4'}`}>
                         <p className="text-[11px] leading-snug text-[#8e8e94]">{c.label}</p>
-                        <p className="mt-1.5 text-[20px] font-light leading-none tracking-[-0.03em] text-white">
+                        <p className="mt-1.5 font-pixel text-[clamp(26px,3.4vw,36px)] leading-[0.9] text-white">
                           <CountUp value={c.value} />
                         </p>
                         {c.note && <p className="mt-1 text-[11px] text-[#66666d]">{c.note}</p>}
                       </li>
                     ))}
                   </ul>
+                  {p.impact && <p className="mt-5 border-t border-white/[0.07] pt-4 text-[14px] leading-relaxed text-white">{p.impact}</p>}
 
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    {p.tech.map((t) => (
-                      <span key={t} className="rounded-[7px] bg-white/[0.06] px-2 py-1 text-[11.5px] text-[#bdbdc3]">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <p className="mt-4 font-mono text-[11px] leading-relaxed text-[#77777e]">{p.tech.join('  ·  ')}</p>
                   {(p.live || p.github) && (
                     <div className="mt-5 flex flex-wrap gap-2">
                       {p.live && (

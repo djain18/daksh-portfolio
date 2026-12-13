@@ -113,14 +113,18 @@ export interface Project {
   category: string;
   name: string;
   description: string;
-  impact: string;
+  /** shown under the results only when it adds something they do not say */
+  impact?: string;
   tech: string[];
   github?: string;
   live?: string;
   cards: { label: string; value: string; note?: string }[];
+  /** the system as four steps, each taken from the description above */
+  steps: { label: string; note: string; icon: StepIcon }[];
   image?: { src: string; alt: string; video?: string };
-  flow?: 'pipeline' | 'scan';
 }
+
+export type StepIcon = 'collect' | 'filter' | 'shield' | 'publish' | 'find' | 'scrape' | 'write' | 'send' | 'doc' | 'parse' | 'extract' | 'rows';
 
 export const PROJECTS: Project[] = [
   {
@@ -128,16 +132,22 @@ export const PROJECTS: Project[] = [
     category: 'AI platform',
     name: 'Rise, AI internship discovery',
     description:
-      'Finding real internships meant hours of scrolling LinkedIn posts full of scams and roles students cannot apply to. Rise collects hiring posts every night and runs them through a multi-model LLM pipeline (OpenRouter, Gemini, OpenAI, Groq, with a regex fallback) that filters out scams and ineligible roles.',
+      'Finding real internships meant hours of scrolling LinkedIn posts full of scams and roles students cannot apply to. Rise collects hiring posts every night and filters out the scams and ineligible roles with a multi-model LLM pipeline.',
     impact:
       'FastAPI backend and React frontend, with an evaluation set checked by CI on every push, so the filter cannot quietly get worse.',
-    tech: ['Python + FastAPI', 'React', 'Multi-LLM pipeline'],
+    tech: ['Python + FastAPI', 'React', 'OpenRouter, Gemini, OpenAI, Groq'],
     github: 'https://github.com/djain18/internship-automation-pipeline',
     live: 'https://rise-web-kappa.vercel.app',
     image: { src: 'rise.jpg', video: 'rise.mp4', alt: 'The Rise home page, live on Vercel, with its animated sky and trees' },
     cards: [
-      { label: 'Pipeline', value: 'Nightly', note: 'Collect, filter, publish' },
+      { label: 'Pipeline', value: 'Nightly', note: 'Runs on its own' },
       { label: 'Quality gate', value: 'CI eval set', note: 'Runs on every push' },
+    ],
+    steps: [
+      { label: 'Collect', note: 'LinkedIn hiring posts', icon: 'collect' },
+      { label: 'Filter', note: '4 providers, regex', icon: 'filter' },
+      { label: 'Remove', note: 'Scams, ineligible roles', icon: 'shield' },
+      { label: 'Publish', note: 'To the live site', icon: 'publish' },
     ],
   },
   {
@@ -146,15 +156,18 @@ export const PROJECTS: Project[] = [
     name: 'A sales pipeline that fills itself',
     description:
       'A sales team was burning most of its time hunting for leads and writing cold emails one by one. This system finds the right businesses and reaches out with personalised messages at scale.',
-    impact:
-      'Cut manual sales effort by about 60% while lifting cold-email response rates by 35%.',
     tech: ['Web scraping', 'LLM personalisation', 'Outreach automation'],
     github: 'https://github.com/djain18/lead-generation-pipeline',
-    flow: 'pipeline',
     cards: [
       { label: 'Manual effort', value: '-60%' },
       { label: 'Cold-email responses', value: '+35%' },
       { label: 'Leads', value: '200+', note: 'A week' },
+    ],
+    steps: [
+      { label: 'Find', note: 'The right businesses', icon: 'find' },
+      { label: 'Scrape', note: 'Their details', icon: 'scrape' },
+      { label: 'Personalise', note: 'LLM-written emails', icon: 'write' },
+      { label: 'Reach out', note: 'At scale', icon: 'send' },
     ],
   },
   {
@@ -163,13 +176,16 @@ export const PROJECTS: Project[] = [
     name: 'Product catalog, on autopilot',
     description:
       'A team was copying product details from brochures into catalogs by hand: slow, tedious and easy to get wrong. This AI system reads any brochure and pulls out clean, structured product information on its own.',
-    impact:
-      'Manual data entry was eliminated, so products can be listed at scale without the busywork.',
     tech: ['Document parsing', 'Structured extraction', 'AI automation'],
-    flow: 'scan',
     cards: [
       { label: 'Input', value: 'Any brochure' },
       { label: 'Manual entry', value: 'Zero', note: 'Structured rows out' },
+    ],
+    steps: [
+      { label: 'Read', note: 'Any brochure', icon: 'doc' },
+      { label: 'Parse', note: 'The document', icon: 'parse' },
+      { label: 'Extract', note: 'Product details', icon: 'extract' },
+      { label: 'List', note: 'Structured rows', icon: 'rows' },
     ],
   },
 ];

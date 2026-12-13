@@ -108,3 +108,22 @@ body {
     animation: none;
   }
 }
+
+/* project pipeline: a pulse runs the rail in 80% of the loop; step k lights at k/3 of that */
+@keyframes pipe-pulse {
+  0% { transform: translateX(0); opacity: 0; }
+  6% { opacity: 1; }
+  74% { opacity: 1; }
+  80% { transform: translateX(100%); opacity: 0; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes pipe-node {
+  0% { border-color: rgba(228, 239, 75, 0.9); color: #e4ef4b; }
+  22%, 100% { border-color: rgba(255, 255, 255, 0.1); color: #fff; }
+}
+.pipe-pulse { animation: pipe-pulse 3.2s linear infinite; }
+.pipe-node { animation: pipe-node 3.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pipe-pulse { animation: none; opacity: 0; }
+  .pipe-node { animation: none; }
+}
