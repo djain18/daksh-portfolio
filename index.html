@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/daksh-portfolio/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <!-- the two fonts above the fold; three.js and the head scan start from the app code,
+         so they never compete with it for bandwidth -->
+    <link rel="preload" href="/daksh-portfolio/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/daksh-portfolio/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Daksh Jain, Builder</title>
     <meta
       name="description"
@@ -30,8 +27,8 @@
       name="twitter:description"
       content="Growth, ops and AI for early-stage startups. Social media, AEO, agent pipelines and shipped automation projects."
     />
-    <script type="module" crossorigin src="/daksh-portfolio/assets/index-kgix8tkm.js"></script>
-    <link rel="stylesheet" crossorigin href="/daksh-portfolio/assets/index-CWcbGrFW.css">
+    <script type="module" crossorigin src="/daksh-portfolio/assets/index-63NDoHAd.js"></script>
+    <link rel="stylesheet" crossorigin href="/daksh-portfolio/assets/index-Cqr5vvey.css">
   </head>
   <body>
     <div id="root">
@@ -55,6 +52,6 @@
           <a href="https://github.com/djain18">GitHub</a>
         </p>
       </noscript>
-    </div>
+    </div>
   </body>
 </html>
