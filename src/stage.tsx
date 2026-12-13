@@ -43,7 +43,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         if (cancelled) h.stop();
         else {
           bust.current = h;
-          update();
+          remeasure();
         }
       })
       .catch(() => {
@@ -57,11 +57,19 @@ export function StageProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // anchor positions are measured once and again only when the layout changes,
+  // so scrolling never reads layout
+  const sorted = useRef<{ y: number; view: BustView }[]>([]);
+  const queued = useRef(false);
+  const measure = () => {
+    sorted.current = [...anchors.current.values()].map((g) => g()).sort((a, b) => a.y - b.y);
+  };
+
   // scroll position -> camera pose between the two nearest anchors
   const update = () => {
     const h = bust.current;
-    if (!h || anchors.current.size === 0) return;
-    const list = [...anchors.current.values()].map((g) => g()).sort((a, b) => a.y - b.y);
+    const list = sorted.current;
+    if (!h || list.length === 0) return;
     const y = window.scrollY;
     let view = list[0].view;
     if (y >= list[list.length - 1].y) view = list[list.length - 1].view;
@@ -77,20 +85,39 @@ export function StageProvider({ children }: { children: ReactNode }) {
       }
     h.setView(view);
   };
+  const schedule = () => {
+    if (queued.current) return;
+    queued.current = true;
+    requestAnimationFrame(() => {
+      queued.current = false;
+      update();
+    });
+  };
+  const remeasure = () => {
+    measure();
+    schedule();
+  };
   useEffect(() => {
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', remeasure);
+    // content height changes (fonts, the Work filter) move the anchors
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', remeasure);
+      ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const register: Stage['register'] = (id, get) => {
     anchors.current.set(id, get);
-    requestAnimationFrame(update);
-    return () => anchors.current.delete(id);
+    requestAnimationFrame(remeasure);
+    return () => {
+      anchors.current.delete(id);
+      measure();
+    };
   };
 
   // card shape by clip-path, so the canvas keeps one size and never reallocates (no blink)

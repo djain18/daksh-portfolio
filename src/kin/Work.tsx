@@ -12,14 +12,15 @@ const FILTERS: { key: 'all' | Area; label: string }[] = [
   { key: 'ai', label: 'AI' },
 ];
 
-export const darkCard = 'rounded-[16px] border border-white/[0.08] bg-[#121214]/85 backdrop-blur-xl';
+// solid, not frosted: a backdrop blur over the live canvas is recomputed every frame
+export const darkCard = 'rounded-[16px] border border-white/[0.08] bg-[#121214]/[0.94]';
 
 export function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
@@ -52,7 +53,7 @@ export default function Work() {
   return (
     <section id="work" ref={ref} className="relative z-[2] min-h-[180vh] scroll-mt-0 px-4 pb-24 pt-[38vh] sm:px-8 md:pt-[30vh]">
       <div className="ml-auto w-full max-w-[520px] md:mr-[4%]">
-        <Reveal className="rounded-[16px] bg-black/75 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
           <div className="flex flex-wrap items-center gap-3">
             <Tag>Work</Tag>
             <span className="text-[12px] text-[#8e8e94]">Seven startups since 2025</span>

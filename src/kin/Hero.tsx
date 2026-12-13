@@ -9,7 +9,6 @@ export default function Hero() {
   useBustPose('hero', ref, 0, {});
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const fade = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-  const blur = useTransform(scrollYProgress, [0, 0.55], ['blur(0px)', 'blur(14px)']);
   const lift = useTransform(scrollYProgress, [0, 0.55], [0, -40]);
 
   return (
@@ -17,7 +16,7 @@ export default function Hero() {
       {/* the big line sits under the bust, which is drawn above it */}
       <motion.div
         aria-hidden="true"
-        style={{ opacity: fade, filter: blur }}
+        style={{ opacity: fade, y: lift }}
         className="pointer-events-none absolute inset-x-0 top-[10vh] z-0 flex justify-center overflow-hidden sm:top-[19vh]"
       >
         <motion.p
@@ -46,9 +45,9 @@ export default function Hero() {
         style={{ opacity: fade, y: lift }}
         className="absolute bottom-6 left-4 right-4 z-[2] sm:bottom-9 sm:left-8 sm:right-auto sm:max-w-[440px]"
       >
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} className="rounded-[16px] bg-black/70 p-4 backdrop-blur-md sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }} className="rounded-[16px] bg-[#0b0b0d]/90 p-4 sm:bg-transparent sm:p-0">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-2.5 py-[5px] text-[12px] text-white backdrop-blur-md">
+            <span className="flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-2.5 py-[5px] text-[12px] text-white">
               <span className="h-[5px] w-[5px] rounded-full bg-lime" aria-hidden="true" />
               Now at Multibagg AI
             </span>

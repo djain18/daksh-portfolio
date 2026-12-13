@@ -9,6 +9,44 @@ const BASE = import.meta.env.BASE_URL;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SHORT = ['Rise', 'Lead engine', 'Catalog'];
 
+// the demo loop downloads and plays only while it is on screen; until then the poster shows
+function LazyVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          if (!reduced && v.currentSrc) v.play().catch(() => {});
+        } else v.pause();
+      },
+      { rootMargin: '200px 0px' },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [reduced]);
+  return (
+    <video
+      ref={ref}
+      src={near ? src : undefined}
+      autoPlay={!reduced}
+      poster={poster}
+      aria-label={label}
+      muted
+      loop
+      playsInline
+      preload="none"
+      width={960}
+      height={600}
+      className="block aspect-[16/10] w-full object-cover"
+    />
+  );
+}
+
 export default function Projects() {
   const ref = useRef<HTMLElement>(null);
   // the bust re-forms on the right after the burst
@@ -34,7 +72,7 @@ export default function Projects() {
   return (
     <section id="projects" ref={ref} className="relative z-[2] min-h-[190vh] px-4 pb-24 pt-[60vh] sm:px-8 md:pt-[52vh]">
       <div className="w-full max-w-[540px] md:ml-[3%]">
-        <Reveal className="rounded-[16px] bg-black/75 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <Reveal className="rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
           <div className="flex flex-wrap items-center gap-3">
             <Tag dot="bg-[#7c5cff]">Projects</Tag>
             <span className="text-[12px] text-[#8e8e94]">Shipped, with the code public</span>
@@ -74,25 +112,15 @@ export default function Projects() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={p.number}
-                initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.45, ease: EASE }}
               >
                 {p.image && (
                   <div className="border-b border-white/[0.07] bg-black">
                     {p.image.video ? (
-                      <video
-                        src={`${BASE}${p.image.video}`}
-                        poster={`${BASE}${p.image.src}`}
-                        aria-label={p.image.alt}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        className="block aspect-[16/10] w-full object-cover"
-                      />
+                      <LazyVideo src={`${BASE}${p.image.video}`} poster={`${BASE}${p.image.src}`} label={p.image.alt} />
                     ) : (
                       <img src={`${BASE}${p.image.src}`} alt={p.image.alt} className="block aspect-[16/10] w-full object-cover" />
                     )}

@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=VT323&display=swap"
-      rel="stylesheet"
-    />
+    <!-- the two fonts above the fold; three.js and the head scan start from the app code,
+         so they never compete with it for bandwidth -->
+    <link rel="preload" href="%BASE_URL%fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Daksh Jain, Builder</title>
     <meta
       name="description"

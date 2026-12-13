@@ -13,8 +13,10 @@ declare global {
   }
 }
 
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js';
+// three.js r150 (MIT), served from this site so it shares the page's connection
+const THREE_URL = `${import.meta.env.BASE_URL}vendor/three.min.js`;
 let threePromise: Promise<any> | null = null;
+let dataPromise: Promise<ArrayBuffer> | null = null;
 function loadThree(): Promise<any> {
   if (window.THREE) return Promise.resolve(window.THREE);
   if (!threePromise) {
@@ -28,6 +30,23 @@ function loadThree(): Promise<any> {
     });
   }
   return threePromise;
+}
+function loadData(): Promise<ArrayBuffer> {
+  if (!dataPromise)
+    dataPromise = fetch(`${import.meta.env.BASE_URL}bust-v2.bin`).then((r) => {
+      if (!r.ok) throw new Error('bust-v2.bin missing');
+      return r.arrayBuffer();
+    });
+  return dataPromise;
+}
+/** Starts both downloads as soon as the app code runs, before React renders. three.js
+ *  is only fetched into the cache here: running it now would delay the first paint, so
+ *  startBust adds the script (served from the cache) once the page is on screen. */
+export function prefetchBust() {
+  fetch(THREE_URL, { priority: 'low' } as RequestInit)
+    .then((r) => r.blob())
+    .catch(() => {});
+  loadData().catch(() => {});
 }
 
 export interface BustView {
@@ -143,18 +162,18 @@ const clampMap = (v: number, a: number, b: number, c: number, d: number) =>
   c + ((Math.min(Math.max(v, a), b) - a) / (b - a)) * (d - c);
 
 export async function startBust(container: HTMLElement, opts: { mobile: boolean; reduced: boolean }): Promise<BustHandle> {
-  const [T, buf] = await Promise.all([
-    loadThree(),
-    fetch(`${import.meta.env.BASE_URL}bust.bin`).then((r) => {
-      if (!r.ok) throw new Error('bust.bin missing');
-      return r.arrayBuffer();
-    }),
-  ]);
+  const [T, buf] = await Promise.all([loadThree(), loadData()]);
 
-  const count = new DataView(buf).getUint32(0, true);
+  /* bust-v2.bin: 'BST2', uint32 count, int16 origin xyz, int16 step, then one byte
+     per axis per voxel (grid index, planar) and two bytes of octahedral normal */
+  const head = new DataView(buf);
+  if (head.getUint32(0, true) !== 0x32545342) throw new Error('bust-v2.bin: bad header');
+  const count = head.getUint32(4, true);
+  const ox = head.getInt16(8, true), oy = head.getInt16(10, true), oz = head.getInt16(12, true);
+  const step = head.getInt16(14, true);
+  const grid = new Uint8Array(buf, 16, count * 3);
+  const oct = new Int8Array(buf, 16 + count * 3, count * 2);
   const SIZE = Math.round(Math.sqrt(count));
-  const posI16 = new Int16Array(buf, 4, count * 3);
-  const nrmI8 = new Int8Array(buf, 4 + count * 6, count * 3);
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -171,7 +190,11 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
   const fullFloat = renderer.extensions.has('EXT_color_buffer_float');
   if (!fullFloat && !renderer.extensions.has('EXT_color_buffer_half_float')) fail('No float targets');
 
-  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  /* quality tier: 0 full; 1 one pixel per CSS pixel; 2 also no cursor fluid, 30 fps.
+     Machines with 4 or fewer threads start at 1; slow frames step down from there. */
+  let tier = (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 0;
+  const dprFor = (t: number) => (t >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  let DPR = dprFor(tier);
   renderer.setPixelRatio(DPR);
   renderer.setClearColor(0x000000, 0);
 
@@ -204,8 +227,11 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
   const uvs = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
   const rands = new Float32Array(count);
+  const sgn = (v: number) => (v >= 0 ? 1 : -1);
   for (let i = 0; i < count; i++) {
-    const x = posI16[i * 3] / 16000, y = posI16[i * 3 + 1] / 16000, z = posI16[i * 3 + 2] / 16000;
+    const x = (ox + step * grid[i]) / 16000;
+    const y = (oy + step * grid[count + i]) / 16000;
+    const z = (oz + step * grid[2 * count + i]) / 16000;
     tgtData.set([x, y, z, 1], i * 4);
     const r = 1.5 + Math.random() * 2.5;
     const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
@@ -213,7 +239,11 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     uvs[i * 3] = ((i % SIZE) + 0.5) / SIZE;
     uvs[i * 3 + 1] = (Math.floor(i / SIZE) + 0.5) / SIZE;
     uvs[i * 3 + 2] = y; // height for colouring
-    normals.set([nrmI8[i * 3] / 127, nrmI8[i * 3 + 1] / 127, nrmI8[i * 3 + 2] / 127], i * 3);
+    let nx = oct[i] / 127, ny = oct[count + i] / 127;
+    const nz = 1 - Math.abs(nx) - Math.abs(ny);
+    if (nz < 0) [nx, ny] = [(1 - Math.abs(ny)) * sgn(nx), (1 - Math.abs(nx)) * sgn(ny)];
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    normals.set([nx / nl, ny / nl, nz / nl], i * 3);
     rands[i] = Math.random();
   }
   const mkTex = (d: Float32Array) => {
@@ -268,7 +298,10 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     pass(splatMat, density.write);
     density.swap();
   };
-  const stepFluid = () => {
+  // r = how many 120 Hz frames this step covers, so the fluid feels the same at any frame rate
+  const stepFluid = (r: number) => {
+    vortMat.uniforms.dt.value = r / 60;
+    advMat.uniforms.dt.value = r / 60;
     curlMat.uniforms.uVelocity.value = velocity.read.texture;
     pass(curlMat, curlRT);
     vortMat.uniforms.uVelocity.value = velocity.read.texture;
@@ -288,11 +321,11 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     pass(gradMat, velocity.write); velocity.swap();
     advMat.uniforms.uVelocity.value = velocity.read.texture;
     advMat.uniforms.uSource.value = velocity.read.texture;
-    advMat.uniforms.dissipation.value = 0.94;
+    advMat.uniforms.dissipation.value = Math.pow(0.94, r);
     pass(advMat, velocity.write); velocity.swap();
     advMat.uniforms.uVelocity.value = velocity.read.texture;
     advMat.uniforms.uSource.value = density.read.texture;
-    advMat.uniforms.dissipation.value = 0.92;
+    advMat.uniforms.dissipation.value = Math.pow(0.92, r);
     pass(advMat, density.write); density.swap();
   };
 
@@ -349,21 +382,33 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
   const ro = new ResizeObserver(resize);
   ro.observe(container);
 
-  /* input */
+  /* input (the container is fixed at the top left, so client coordinates are its own) */
   let mx = W / 2, my = H / 2, lastX = mx, lastY = my, lastSplat = 0;
   let gx = 0, gy = 0;
+  let lastInput = performance.now();
   const onMove = (x: number, y: number) => {
-    const r = container.getBoundingClientRect();
-    mx = x - r.left;
-    my = y - r.top;
+    mx = x;
+    my = y;
+    lastInput = performance.now();
   };
   const onPointer = (e: PointerEvent) => onMove(e.clientX, e.clientY);
   const onTouch = (e: TouchEvent) => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); };
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('touchmove', onTouch, { passive: true });
 
-  /* loop */
-  let time = 0, prev = performance.now(), raf = 0, running = false, visible = true;
+  /* loop: at most 60 fps, 30 once nothing moves; the fluid only runs after the cursor moves */
+  let time = 0, lastDraw = performance.now(), raf = 0, running = false, visible = true;
+  let sinceSplat = 1e9, slowSum = 0, slowN = 0, measureFrom = performance.now() + 2500;
+  const FLUID_FRAMES = 150;
+  const applyTier = () => {
+    DPR = dprFor(tier);
+    renderer.setPixelRatio(DPR);
+    resize();
+  };
+  const settled = () =>
+    Math.abs(view.x - cur.x) + Math.abs(view.y - cur.y) + Math.abs(view.z - cur.z) +
+      Math.abs(view.turn - cur.turn) + Math.abs(view.scatter - cur.scatter) < 0.003 &&
+    Math.abs((mx / W) * 2 - 1 - gx) < 0.004;
   const simStep = (hz: number) => {
     camera.updateMatrixWorld();
     group.updateMatrixWorld();
@@ -374,6 +419,7 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     u.uTime.value = time;
     u.uHZ.value = hz;
     u.uScatter.value = cur.scatter;
+    u.uPush.value = tier < 2 && sinceSplat < FLUID_FRAMES ? 0.00016 : 0;
     u.uProj.value.copy(camera.projectionMatrix);
     u.uView.value.copy(camera.matrixWorldInverse);
     u.uModel.value.copy(group.matrixWorld);
@@ -381,11 +427,12 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     pass(simMat, pos.write);
     pos.swap();
   };
-  const place = (k: number) => {
+  // k: camera ease this frame; g: gaze ease (0.04 per 120 Hz frame, whatever the frame rate)
+  const place = (k: number, g = 0.04) => {
     for (const key of ['x', 'y', 'z', 'turn', 'scatter'] as const) cur[key] += (view[key] - cur[key]) * k;
     const tx = (mx / W) * 2 - 1, ty = (my / H) * 2 - 1;
-    gx += (tx - gx) * 0.04;
-    gy += (ty - gy) * 0.04;
+    gx += (tx - gx) * g;
+    gy += (ty - gy) * g;
     group.rotation.set(gy * 0.07, gx * 0.24 + cur.turn, 0);
     camera.position.set(base.x + cur.x, base.y + cur.y, base.z + cur.z);
     camera.lookAt(base.x + cur.x, base.y + cur.y, 0);
@@ -398,29 +445,50 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
   const frame = () => {
     raf = requestAnimationFrame(frame);
     const now = performance.now();
-    const dt = Math.min((now - prev) / 1000, 1 / 20);
-    prev = now;
+    const idle = now - lastInput > 2000 && sinceSplat >= FLUID_FRAMES && settled();
+    const gap = now - lastDraw;
+    if (gap < (idle || tier >= 2 ? 1000 / 30 : 1000 / 60) - 4) return;
+    lastDraw = now;
+    // too slow for what we ask: step down a tier (judged over 60 frames, never while idle)
+    if (!idle && now > measureFrom && gap < 250 && tier < 2) {
+      slowSum += gap;
+      slowN += 1;
+      if (slowN >= 60) {
+        if (slowSum / slowN > 26) {
+          tier += 1;
+          applyTier();
+          measureFrom = now + 1500;
+        }
+        slowSum = 0;
+        slowN = 0;
+      }
+    }
+    const dt = Math.min(gap / 1000, 1 / 20);
     time += dt;
     const hz = dt * 60;
-    const dxp = mx - lastX, dyp = my - lastY, len = Math.hypot(dxp, dyp);
-    if (len > 0.01) {
-      let ax = lastX, ay = lastY;
-      if (now - lastSplat > 50) { ax = mx; ay = my; }
-      const radius = clampMap(len, 0, 5, 0, 60) * 0.42 * (opts.mobile ? 0.8 : 1);
-      const mult = clampMap(len, 0, 15, 0, 6);
-      splat(ax / W, 1 - ay / H, mx / W, 1 - my / H, dxp * mult, -dyp * mult, radius / 200, W / H);
-      lastSplat = now;
+    if (tier < 2) {
+      const r = Math.min(Math.max(gap / (1000 / 120), 1), 6);
+      const dxp = mx - lastX, dyp = my - lastY, len = Math.hypot(dxp, dyp);
+      if (len > 0.01) {
+        let ax = lastX, ay = lastY;
+        if (now - lastSplat > 50) { ax = mx; ay = my; }
+        const radius = clampMap(len / r, 0, 5, 0, 60) * 0.42 * (opts.mobile ? 0.8 : 1);
+        const mult = clampMap(len / r, 0, 15, 0, 6);
+        splat(ax / W, 1 - ay / H, mx / W, 1 - my / H, dxp * mult, -dyp * mult, radius / 200, W / H);
+        lastSplat = now;
+        sinceSplat = 0;
+      } else sinceSplat += 1;
+      if (sinceSplat < FLUID_FRAMES) stepFluid(r);
     }
     lastX = mx; lastY = my;
-    stepFluid();
-    place(Math.min(1, 0.08 * hz));
+    place(Math.min(1, 0.08 * hz), 1 - Math.pow(0.96, 2 * hz));
     simStep(hz);
     draw();
   };
   const start = () => {
     if (running || opts.reduced) return;
     running = true;
-    prev = performance.now();
+    lastDraw = performance.now() - 1000 / 60;
     raf = requestAnimationFrame(frame);
   };
   const halt = () => { running = false; cancelAnimationFrame(raf); };

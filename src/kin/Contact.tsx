@@ -48,7 +48,7 @@ export default function Contact() {
       </div>
 
       <div className="relative z-[2] grid items-end gap-4 md:grid-cols-[1fr_340px] md:gap-10">
-        <Reveal className="max-w-[560px] rounded-[16px] bg-black/75 p-4 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <Reveal className="max-w-[560px] rounded-[16px] bg-[#0b0b0d]/90 p-4 md:bg-transparent md:p-0">
           <Tag>Contact</Tag>
           <h2 className="mt-4 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.08] tracking-[-0.03em] text-white">
             Building something?

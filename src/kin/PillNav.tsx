@@ -15,7 +15,7 @@ export default function PillNav() {
 
   return (
     <div className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4">
-      <nav className="relative flex items-center gap-1 rounded-[14px] border border-white/10 bg-[#161618]/80 p-[5px] text-[13px] text-[#cfcfd4] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+      <nav className="relative flex items-center gap-1 rounded-[14px] border border-white/10 bg-[#161618]/95 p-[5px] text-[13px] text-[#cfcfd4] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)]">
         <a href="#top" className="rounded-[9px] px-3 py-[7px] font-medium tracking-[-0.01em] text-white transition-colors hover:bg-white/[0.07]">
           Daksh Jain
         </a>
@@ -51,7 +51,7 @@ export default function PillNav() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="absolute inset-x-0 top-[calc(100%+8px)] rounded-[14px] border border-white/10 bg-[#161618]/95 p-2 backdrop-blur-xl md:hidden"
+              className="absolute inset-x-0 top-[calc(100%+8px)] rounded-[14px] border border-white/10 bg-[#161618] p-2 md:hidden"
             >
               {LINKS.map((l) => (
                 <a

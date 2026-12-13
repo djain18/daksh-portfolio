@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { animate, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { ArrowUp, Check, Play, Search } from 'lucide-react';
 import { useBustPose, useStage } from '../stage';
 
@@ -32,14 +32,13 @@ const EDGES = {
 } as CSSProperties;
 
 const glass =
-  'rounded-[14px] border border-white/[0.08] bg-[#232327]/95 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)] backdrop-blur-xl';
+  'rounded-[14px] border border-white/[0.08] bg-[#232327] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)]';
 
 function Float({ p, from, style, className = '', children }: { p: MotionValue<number>; from: number; style?: CSSProperties; className?: string; children: ReactNode }) {
   const opacity = useTransform(p, [from, from + 0.07, 0.74, 0.8], [0, 1, 1, 0]);
   const y = useTransform(p, [from, from + 0.09], [24, 0]);
-  const filter = useTransform(p, [from, from + 0.07], ['blur(8px)', 'blur(0px)']);
   return (
-    <motion.div style={{ ...style, opacity, y, filter }} className={`absolute ${className}`}>
+    <motion.div style={{ ...style, opacity, y }} className={`absolute ${className}`}>
       {children}
     </motion.div>
   );
@@ -66,7 +65,7 @@ function Lit({ on, children }: { on: boolean; children: ReactNode }) {
 function RiseWidget() {
   return (
     <div className={`${glass} p-1.5`}>
-      <img src={`${BASE}rise.jpg`} alt="Rise, the internship platform Daksh built" className="h-[124px] w-full rounded-[9px] object-cover object-top" />
+      <img src={`${BASE}rise.jpg`} alt="Rise, the internship platform Daksh built" width={1280} height={800} loading="lazy" decoding="async" className="h-[124px] w-full rounded-[9px] object-cover object-top" />
       <div className="flex items-center justify-between px-1.5 pb-0.5 pt-2 text-[12px]">
         <span className="text-white">Rise, internship finder</span>
         <span className="flex items-center gap-1.5 text-[#8e8e94]">
@@ -82,8 +81,8 @@ function ReelWidget() {
   return (
     <div className={`${glass} p-1.5`}>
       <div className="relative">
-        <img src={`${BASE}reel.jpg`} alt="Opening frame of a Multibagg AI reel on the Tata Steel offer" className="h-[190px] w-[107px] rounded-[9px] object-cover" />
-        <span className="absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur" aria-hidden="true">
+        <img src={`${BASE}reel.jpg`} alt="Opening frame of a Multibagg AI reel on the Tata Steel offer" width={360} height={640} loading="lazy" decoding="async" className="h-[190px] w-[107px] rounded-[9px] object-cover" />
+        <span className="absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white" aria-hidden="true">
           <Play size={11} fill="currentColor" strokeWidth={0} />
         </span>
       </div>
@@ -174,12 +173,14 @@ function SalesWidget({ on }: { on: boolean }) {
   );
 }
 
-function PromptBar({ step, typed }: { step: number; typed: string }) {
+// typed text and the answer's fade are motion values: they update the DOM directly,
+// so typing never re-renders the section
+function PromptBar({ step, typed }: { step: number; typed: MotionValue<string> }) {
   const task = TASKS[Math.max(0, step)];
   return (
     <div className={`${glass} rounded-[16px] px-4 pb-3 pt-3.5`}>
       <p className="min-h-[21px] text-[14.5px] text-white">
-        {typed}
+        <motion.span>{typed}</motion.span>
         <span className="ml-[1px] inline-block h-[15px] w-[1.5px] translate-y-[2px] animate-pulse bg-white" aria-hidden="true" />
       </p>
       <div className="mt-3 flex items-center justify-between text-[11.5px] text-[#a3a3aa]">
@@ -198,12 +199,11 @@ function PromptBar({ step, typed }: { step: number; typed: string }) {
   );
 }
 
-function DonePill({ step, shown }: { step: number; shown: boolean }) {
+function DonePill({ step, done }: { step: number; done: MotionValue<number> }) {
+  const y = useTransform(done, [0, 1], [8, 0]);
   return (
     <motion.div
-      initial={false}
-      animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 8 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      style={{ opacity: done, y }}
       className={`${glass} flex w-fit items-center gap-2 py-2 pl-2 pr-3.5 text-[12.5px] text-white`}
       aria-live="polite"
     >
@@ -226,8 +226,13 @@ export default function OnePlace() {
   const target = useRef(0);
   const playing = useRef<ReturnType<typeof animate> | null>(null);
   const [step, setStep] = useState(-1);
+  const stepNow = useRef(-1);
   const sync = (v: number) => {
-    setStep(stepOf(v));
+    const s = stepOf(v);
+    if (s !== stepNow.current) {
+      stepNow.current = s;
+      setStep(s);
+    }
     const next = v > 0.1 && v < 0.88 ? 1 : 0;
     if (next === target.current) return;
     target.current = next;
@@ -245,34 +250,37 @@ export default function OnePlace() {
   }, []);
 
   // the prompt types the running task, then the answer comes back
-  const [typed, setTyped] = useState({ step: -1, n: 0 });
-  const [doneStep, setDoneStep] = useState(-1);
+  const typed = useMotionValue('');
+  const done = useMotionValue(0);
   useEffect(() => {
+    typed.set('');
+    done.set(0);
     if (step < 0) return;
     const text = TASKS[step].ask;
     if (reduced) {
-      setTyped({ step, n: text.length });
-      setDoneStep(step);
+      typed.set(text);
+      done.set(1);
       return;
     }
     let i = 0;
     let after = 0;
-    setTyped({ step, n: 0 });
+    let fade: ReturnType<typeof animate> | null = null;
     const t = window.setInterval(() => {
       i += 1;
-      setTyped({ step, n: i });
+      typed.set(text.slice(0, i));
       if (i >= text.length) {
         window.clearInterval(t);
-        after = window.setTimeout(() => setDoneStep(step), 380);
+        after = window.setTimeout(() => {
+          fade = animate(done, 1, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+        }, 380);
       }
     }, 32);
     return () => {
       window.clearInterval(t);
       window.clearTimeout(after);
+      fade?.stop();
     };
-  }, [step, reduced]);
-  const typedText = typed.step === step && step >= 0 ? TASKS[step].ask.slice(0, typed.n) : '';
-  const shown = doneStep === step && step >= 0;
+  }, [step, reduced, typed, done]);
 
   // camera: head and shoulders in the card; on desktop the head turns to the running task
   const desk = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
@@ -330,11 +338,11 @@ export default function OnePlace() {
             </Lit>
           </Float>
           <Float p={p} from={0.23} style={{ right: 'calc(var(--cl) - 120px)', top: 'calc(100vh - var(--cb) - 66px)' }}>
-            <DonePill step={step} shown={shown} />
+            <DonePill step={step} done={done} />
           </Float>
           <Float p={p} from={0.22} className="left-0 right-0 flex justify-center" style={{ top: 'calc(100vh - var(--cb) - 16px)' }}>
             <div className="w-[min(500px,40vw)]">
-              <PromptBar step={step} typed={typedText} />
+              <PromptBar step={step} typed={typed} />
             </div>
           </Float>
         </div>
@@ -354,10 +362,10 @@ export default function OnePlace() {
             </div>
           </Float>
           <Float p={p} from={0.22} className="relative w-full">
-            <PromptBar step={step} typed={typedText} />
+            <PromptBar step={step} typed={typed} />
           </Float>
           <Float p={p} from={0.23} className="relative w-full">
-            <DonePill step={step} shown={shown} />
+            <DonePill step={step} done={done} />
           </Float>
         </div>
       </div>
