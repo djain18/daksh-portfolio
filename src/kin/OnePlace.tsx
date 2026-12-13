@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { animate, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { Bot, Clapperboard, Instagram, Search, Sparkles } from 'lucide-react';
 import { useBustPose, useStage } from '../stage';
 
@@ -98,11 +98,29 @@ export default function OnePlace() {
   const ref = useRef<HTMLElement>(null);
   const { card } = useStage();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 0.65', 'end end'] });
-  const shape = useTransform(p, [0.06, 0.24, 0.76, 0.94], [0, 1, 1, 0]);
-  useMotionValueEvent(shape, 'change', (v) => card.set(v));
-  useEffect(() => () => card.set(0), [card]);
-  useBustPose('one-place-a', ref, 0.25, { y: 0.16, z: 0.6 });
-  useBustPose('one-place-b', ref, 0.7, { y: 0.16, z: 0.6, turn: -0.25 });
+  // the card forms as one smooth 0.9 s move once you are past the hero, and
+  // undoes the same way on the way out, whatever the scroll speed
+  const target = useRef(0);
+  const playing = useRef<ReturnType<typeof animate> | null>(null);
+  const reduced = useReducedMotion();
+  const sync = (v: number) => {
+    const next = v > 0.1 && v < 0.88 ? 1 : 0;
+    if (next === target.current) return;
+    target.current = next;
+    playing.current?.stop();
+    playing.current = animate(card, next, { duration: reduced ? 0 : 0.9, ease: [0.65, 0, 0.35, 1] });
+  };
+  useMotionValueEvent(p, 'change', sync);
+  useEffect(() => {
+    sync(p.get());
+    return () => {
+      playing.current?.stop();
+      card.set(0);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useBustPose('one-place-a', ref, 0.25, { y: 0.1, z: 2.3 });
+  useBustPose('one-place-b', ref, 0.7, { y: 0.1, z: 2.3, turn: -0.25 });
 
   const titleOpacity = useTransform(p, [0.18, 0.28, 0.72, 0.8], [0, 1, 1, 0]);
   const titleY = useTransform(p, [0.18, 0.3], [14, 0]);

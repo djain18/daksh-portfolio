@@ -93,12 +93,14 @@ export function StageProvider({ children }: { children: ReactNode }) {
     return () => anchors.current.delete(id);
   };
 
-  // card shape: inset and corner radius grow, page behind turns pale
-  const inset = useTransform(card, (c) => c);
-  const top = useTransform(inset, (c) => `calc(${c} * clamp(84px, 13vh, 120px))`);
-  const side = useTransform(inset, (c) => `calc(${c} * clamp(14px, 15vw, 260px))`);
-  const bottom = useTransform(inset, (c) => `calc(${c} * clamp(220px, 30vh, 260px))`);
-  const radius = useTransform(inset, (c) => `${c * 26}px`);
+  // card shape by clip-path, so the canvas keeps one size and never reallocates (no blink)
+  const clip = useTransform(card, (c) => {
+    const w = window.innerWidth, h = window.innerHeight;
+    const t = c * Math.min(Math.max(84, 0.13 * h), 120);
+    const sd = c * Math.min(Math.max(14, 0.15 * w), 260);
+    const bt = c * Math.min(Math.max(220, 0.3 * h), 260);
+    return `inset(${t.toFixed(1)}px ${sd.toFixed(1)}px ${bt.toFixed(1)}px ${sd.toFixed(1)}px round ${(c * 26).toFixed(1)}px)`;
+  });
   const pale = useTransform(card, [0, 1], ['#000000', '#e6e6ea']);
   // clear in the hero, so the big line shows around the bust; black once it is a card
   const fill = useTransform(card, (c) => `rgba(0,0,0,${Math.min(1, c * 25)})`);
@@ -107,8 +109,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
     <StageCtx.Provider value={{ card, register }}>
       <motion.div className="fixed inset-0 z-0" style={{ backgroundColor: pale }} aria-hidden="true" />
       <motion.div
-        className="pointer-events-none fixed z-[1] overflow-hidden"
-        style={{ top, left: side, right: side, bottom, borderRadius: radius, backgroundColor: fill }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[1] h-[100lvh] overflow-hidden"
+        style={{ clipPath: clip, WebkitClipPath: clip, backgroundColor: fill }}
         aria-hidden="true"
       >
         {/* soft glow under the shoulders, as in Kin */}
