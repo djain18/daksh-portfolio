@@ -1,6 +1,6 @@
 /*
- * Particle bust, after motionsites' Kin: ~98k voxels sampled from a head scan
- * ("Infinite, 3D Head Scan" by Lee Perry-Smith, CC BY 3.0), drawn as small lit
+ * Particle bust, after motionsites' Kin: ~98k voxels sampled from a 3D model of
+ * Daksh's head (generated from his photo with Tencent Hunyuan3D 2.1), drawn as small lit
  * squares. A GPU fluid simulation follows the cursor and pushes voxels around;
  * each one springs back to its place on the bust. `setScatter` blows the bust
  * apart (0) and back together (1) for scroll beats. three.js loads from a CDN.
@@ -376,7 +376,7 @@ export async function startBust(container: HTMLElement, opts: { mobile: boolean;
     camera.updateProjectionMatrix();
     // square size: about 85% of the voxel spacing on screen
     const projScale = (H * DPR) / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    pointMat.uniforms.uPx.value = 0.0085 * 0.88 * projScale;
+    pointMat.uniforms.uPx.value = (step / 16000) * 0.88 * projScale;
   };
   resize();
   const ro = new ResizeObserver(resize);

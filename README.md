@@ -7,8 +7,9 @@ Personal site: React, Vite, TypeScript, Tailwind CSS, Framer Motion, three.js r1
 A scroll story around one particle bust (`src/hero/bust.ts`, `src/stage.tsx`): hero, everything in one place,
 work, projects, contact. Every fact on the page lives in `src/data.ts`.
 
-Credits: head scan "Infinite, 3D Head Scan" by Lee Perry-Smith, CC BY 3.0 (via the three.js examples),
-sampled into `public/bust-v2.bin` (grid indices + octahedral normals, ~200 KB gzipped). Layout and motion inspired by Kin on motionsites.ai.
+The bust is Daksh's own head: a 3D model generated from his photo with Tencent Hunyuan3D 2.1 (machine generated,
+Tencent Hunyuan 3D 2.1 Community License; Tencent is not affiliated with this site), sampled into `public/bust-v2.bin`
+(grid indices + octahedral normals). Until 14 Dec 2026 it was the "Infinite, 3D Head Scan" by Lee Perry-Smith, CC BY 3.0. Layout and motion inspired by Kin on motionsites.ai.
 
 Performance notes: the bust renders at most 60 fps and 30 fps when nothing moves, the cursor fluid
 runs only after the pointer moves, and slow machines step down on their own (1x pixel ratio, then no
